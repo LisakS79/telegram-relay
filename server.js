@@ -24,11 +24,17 @@ async function telegram(method, payload) {
   });
 
   const data = await response.json();
+
   if (!response.ok || !data.ok) {
     throw new Error(data.description || `Telegram API error (${response.status})`);
   }
+
   return data;
 }
+
+app.get('/', (_req, res) => {
+  res.json({ ok: true, service: 'telegram-relay' });
+});
 
 app.get('/health', (_req, res) => {
   res.json({
@@ -42,12 +48,19 @@ app.get('/health', (_req, res) => {
 app.post('/send-message', async (req, res) => {
   if (!requireConfig(res)) return;
 
-  const { chat_id, text, parse_mode = 'HTML', disable_web_page_preview = false } = req.body || {};
+  const {
+    chat_id,
+    text,
+    parse_mode = 'HTML',
+    disable_web_page_preview = false
+  } = req.body || {};
+
   const targetChatId = chat_id || DEFAULT_CHAT_ID;
 
   if (!targetChatId) {
     return res.status(400).json({ ok: false, error: 'chat_id is required' });
   }
+
   if (!text || typeof text !== 'string') {
     return res.status(400).json({ ok: false, error: 'text is required' });
   }
@@ -69,12 +82,19 @@ app.post('/send-message', async (req, res) => {
 app.post('/send-photo', async (req, res) => {
   if (!requireConfig(res)) return;
 
-  const { chat_id, photo, caption = '', parse_mode = 'HTML' } = req.body || {};
+  const {
+    chat_id,
+    photo,
+    caption = '',
+    parse_mode = 'HTML'
+  } = req.body || {};
+
   const targetChatId = chat_id || DEFAULT_CHAT_ID;
 
   if (!targetChatId) {
     return res.status(400).json({ ok: false, error: 'chat_id is required' });
   }
+
   if (!photo || typeof photo !== 'string') {
     return res.status(400).json({ ok: false, error: 'photo is required' });
   }
